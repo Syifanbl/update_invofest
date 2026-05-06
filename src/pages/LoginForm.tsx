@@ -4,8 +4,9 @@ import { InputPassword } from "../components/ui/InputPassword";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "../components/Button";
-import { useState } from "react"; 
-import { Link } from "react-router-dom"
+ 
+import { Link, useNavigate } from "react-router-dom"
+import { useAuthStore } from "../store/useAuthStore";
 
 type FormData = {
   Email: string;
@@ -18,7 +19,8 @@ const schema = z.object({
 });
 
 export default function LoginForm() {
-  const [loading, setLoading] = useState(false); 
+  const navigate = useNavigate();
+  const login = useAuthStore((state) => state.login); 
 
   const {
     register,
@@ -30,11 +32,19 @@ export default function LoginForm() {
 
  
   const onSubmit = async (data: FormData) => {
-    setLoading(true); 
-    await new Promise((resolve) => setTimeout(resolve, 2000)); 
     console.log(data);
-    setLoading(false);
-  };
+    if (data.Email == "admin@gmail.com" && data.Password == "admin123") {
+      alert("Login Berhasil");
+
+      login(data.Email)
+
+      //Redirect ke halaman dashboard
+      navigate("/dashboard")
+    } else {
+      alert("Email atau password anda salah!");
+    }
+    };
+
 
  return (
   <div className="flex justify-center items-center min-h-screen">
@@ -62,7 +72,7 @@ export default function LoginForm() {
           type="submit"
           label="Login"
           variant="primary"
-          isLoading={loading}
+          
         />
 
         <div className="text-center">

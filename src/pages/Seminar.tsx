@@ -1,5 +1,7 @@
 import { Button } from "../components/Button";
 import SpeakerCard from "../components/ui/SpeakerCard";
+import { Link } from "react-router-dom";
+
 
 export default function Seminar() {
   const speakers = [
@@ -53,9 +55,9 @@ export default function Seminar() {
           </p>
 
           <div className="flex gap-3">
-            <a href="/login">
-            <Button label="Daftar Sekarang" variant="primary" />
-            </a>
+          <Link to="/login">
+          <Button label="Daftar Sekarang" variant="primary" />
+           </Link>
           </div>
         </div>
         

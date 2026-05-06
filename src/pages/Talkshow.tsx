@@ -35,9 +35,7 @@ export default function Talkshow() {
           </p>
 
           <div className="flex gap-3">
-            <a href="/login">
-                <Button label="Daftar Sekarang" variant="primary" />
-            </a>
+           <Button label="Daftar Sekarang" variant="primary" /> 
           </div>
         </div>
         

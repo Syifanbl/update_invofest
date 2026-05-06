@@ -13,6 +13,7 @@ export default function MainLayout() {
             <footer className="bg-red-100 text-center p-4">
                 &copy; 2026 Universitas Harkat Negeri
             </footer>
+            
         </div>
     )
 }
