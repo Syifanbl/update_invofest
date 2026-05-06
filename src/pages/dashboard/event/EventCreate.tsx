@@ -1,11 +1,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { InputText } from "../../../components/ui/InputText";
 import { Button } from "../../../components/Button";
-import { Link } from "react-router-dom";
+import { useEventStore } from "../../../store/useEvent"; 
 
+// Schema Validasi menggunakan Zod
 const schema = z.object({
   namaEvent: z.string().min(1, "Nama event harus diisi"),
   pembicara: z.string().min(1, "Pilih pembicara"),
@@ -22,6 +23,9 @@ type FormData = {
 
 export default function EventCreate() {
   const navigate = useNavigate();
+  
+  // Ambil fungsi addEvent dari Zustand Store
+  const addEvent = useEventStore((state) => state.addEvent);
 
   const {
     register,
@@ -32,35 +36,44 @@ export default function EventCreate() {
   });
 
   const onSubmit = async (data: FormData) => {
-    console.log(data);
+    // 1. Simpan ke Store
+    addEvent({
+      namaEvent: data.namaEvent,
+      pembicara: data.pembicara,
+      tanggal: data.tanggal,
+      jam: data.jam, 
+    });
+
+    // 2. Notifikasi & Navigasi
     alert("Event Berhasil Disimpan");
     navigate("/dashboard/event");
   };
 
   return (
     <div className="flex justify-center items-center min-h-screen p-6">
-      <div className="w-150 bg-[#FCE7F3] shadow-lg rounded-2xl p-10">
+      <div className="w-150 bg-[#FCE7F3] shadow-lg rounded-2xl p-10 border border-red-100">
         <h1 className="text-2xl font-bold mb-2 text-center text-red-900 ">
           Tambah Event Baru
         </h1>
         <p className="text-center mb-6 text-red-800">Isi detail event di bawah ini</p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Nama Event */}
-        <InputText
+          {/* Nama Event */}
+          <InputText
             label="Nama Event"
             Nama="namaEvent"
             register={register}
             error={errors.namaEvent?.message}
-            />
+          />
 
-        {/* Pembicara ) */}
-        <InputText
+          {/* Pembicara */}
+          <InputText
             label="Pembicara"
             Nama="pembicara"
             register={register}
             error={errors.pembicara?.message}
-            />
+          />
+
           {/* Tanggal & Jam Berjejer */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
@@ -68,18 +81,22 @@ export default function EventCreate() {
               <input 
                 type="date" 
                 {...register("tanggal")}
-                className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-900 outline-none"
+                className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-900 outline-none bg-white"
               />
-              {errors.tanggal && <p className="text-red-500 text-sm">{errors.tanggal.message}</p>}
+              {errors.tanggal && (
+                <p className="text-red-500 text-xs mt-1 italic">{errors.tanggal.message}</p>
+              )}
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-red-900 font-semibold">Jam</label>
               <input 
                 type="time" 
                 {...register("jam")}
-                className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-900 outline-none"
+                className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-red-900 outline-none bg-white"
               />
-              {errors.jam && <p className="text-red-500 text-sm">{errors.jam.message}</p>}
+              {errors.jam && (
+                <p className="text-red-500 text-xs mt-1 italic">{errors.jam.message}</p>
+              )}
             </div>
           </div>
           
@@ -94,12 +111,11 @@ export default function EventCreate() {
 
             <Link 
               to="/dashboard/event" 
-              className="bg-gray-500 text-white py-2 px-6 rounded hover:bg-gray-600 transition shadow-md whitespace-nowrap"
+              className="bg-gray-500 text-white py-2 px-6 rounded hover:bg-gray-600 transition shadow-md whitespace-nowrap font-bold"
             >
               Batal
             </Link>
           </div>
-            
         </form>
       </div>
     </div>
